@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "matches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "leagueName", "order": "ASCENDING" },
+        { "fieldPath": "format", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "matches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "venue", "order": "ASCENDING" },
+        { "fieldPath": "pitchNo", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pitchReports",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "venue", "order": "ASCENDING" },
+        { "fieldPath": "pitchNo", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PitchLedger",
+  "description": "Real-time cricket match data management and public analytics platform powered by Firebase Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

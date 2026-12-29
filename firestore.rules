@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function incoming() { return request.resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'acquaflo45@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || data[key] == null || data[key] is number;
+    }
+
+    function isOptionalMap(data, key) {
+      return !(key in data) || data[key] == null || data[key] is map;
+    }
+
+    // --- VALIDATION BLUEPRINTS (Preserve existing extra fields via merge!) ---
+
+    function isValidMatch(data) {
+      return data.team1 is string && data.team1.size() >= 1 && data.team1.size() <= 100 &&
+             data.team2 is string && data.team2.size() >= 1 && data.team2.size() <= 100 &&
+             data.venue is string && data.venue.size() >= 1 && data.venue.size() <= 140 &&
+             isOptionalString(data, 'leagueType', 60) &&
+             isOptionalString(data, 'format', 40) &&
+             isOptionalString(data, 'leagueName', 100) &&
+             isOptionalString(data, 'matchNo', 60) &&
+             (!( 'pitchNo' in data ) || data.pitchNo == null ||
+               (data.pitchNo is string && data.pitchNo.size() <= 30) ||
+               (data.pitchNo is int && data.pitchNo >= 0 && data.pitchNo <= 100)) &&
+             isOptionalString(data, 'pitchTrack', 80) &&
+             isOptionalString(data, 'timeOfDay', 40) &&
+             isOptionalString(data, 'pitchCondition', 120) &&
+             isOptionalString(data, 'winner', 100) &&
+             isOptionalString(data, 'matchResultMeta', 300) &&
+             isOptionalString(data, 'matchDate', 40) &&
+             isOptionalString(data, 'season', 20) &&
+             isOptionalString(data, 'status', 30) &&
+             isOptionalMap(data, 'inn1') &&
+             isOptionalMap(data, 'inn2') &&
+             (!('createdAt' in data) || isValidTimestamp(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidPlayer(data) {
+      return data.playerId is int && data.playerId >= 1 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             isOptionalString(data, 'role', 60) &&
+             isOptionalString(data, 'batStyle', 60) &&
+             isOptionalString(data, 'batPos', 40) &&
+             isOptionalString(data, 'bowlType', 40) &&
+             isOptionalString(data, 'bowlStyle', 80) &&
+             isOptionalString(data, 'team', 100) &&
+             isOptionalString(data, 'country', 60) &&
+             (!('aliases' in data) || (data.aliases is list && data.aliases.size() <= 20 &&
+               (data.aliases.size() == 0 || data.aliases[0] is string))) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidPitchReport(data) {
+      return data.venue is string && data.venue.size() >= 1 && data.venue.size() <= 140 &&
+             ((data.pitchNo is string && data.pitchNo.size() >= 1 && data.pitchNo.size() <= 30) ||
+              (data.pitchNo is int && data.pitchNo >= 0 && data.pitchNo <= 100)) &&
+             isOptionalString(data, 'pitchTrack', 80) &&
+             isOptionalString(data, 'pitchCondition', 160) &&
+             isOptionalNumber(data, 'avgFirstInn') &&
+             isOptionalNumber(data, 'avgSecondInn') &&
+             isOptionalNumber(data, 'paceWktPct') &&
+             isOptionalNumber(data, 'spinWktPct') &&
+             isOptionalString(data, 'tossTrend', 120) &&
+             isOptionalString(data, 'notes', 2000) &&
+             (!('updatedAt' in data) || isValidTimestamp(data.updatedAt));
+    }
+
+    function isValidAdmin(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role in ['SUPER_ADMIN', 'ADMIN'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- COLLECTIONS (Public Read-Only, Admin Write-Only) ---
+
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId);
+      allow list: if true;
+
+      allow create: if isSignedIn() && isValidId(matchId) && isValidMatch(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(matchId) && isValidMatch(incoming()) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(matchId) && isAdmin();
+    }
+
+    match /players/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+
+      allow create: if isSignedIn() && isValidId(docId) && isValidPlayer(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(docId) && isValidPlayer(incoming()) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(docId) && isAdmin();
+    }
+
+    match /pitchReports/{reportId} {
+      allow get: if isValidId(reportId);
+      allow list: if true;
+
+      allow create: if isSignedIn() && isValidId(reportId) && isValidPitchReport(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(reportId) && isValidPitchReport(incoming()) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(reportId) && isAdmin();
+    }
+
+    // Strictly private admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(adminUid) &&
+                       isValidAdmin(incoming()) &&
+                       incoming().keys().hasAll(['email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       isValidId(adminUid) &&
+                       isValidAdmin(incoming()) &&
+                       incoming().createdAt == resource.data.createdAt &&
+                       incoming().diff(resource.data).affectedKeys().hasOnly(['email', 'displayName', 'role', 'updatedAt']) &&
+                       isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin();
+    }
+  }
+}

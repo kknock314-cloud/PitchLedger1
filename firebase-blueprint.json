@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "Match": {
+      "title": "Match",
+      "description": "Full cricket match document matching the existing pitch-stats schema.",
+      "type": "object",
+      "properties": {
+        "leagueType": { "type": "string", "description": "e.g. International, Franchise, Domestic" },
+        "format": { "type": "string", "description": "T20, ODI, Test, T10, Other" },
+        "leagueName": { "type": "string", "description": "League or tournament name" },
+        "matchNo": { "type": "string", "description": "Unique match number/code" },
+        "team1": { "type": "string", "description": "Team 1 name" },
+        "team2": { "type": "string", "description": "Team 2 name" },
+        "venue": { "type": "string", "description": "Stadium / venue name" },
+        "pitchNo": { "type": "string", "description": "Separate pitch number field" },
+        "pitchTrack": { "type": "string", "description": "Pitch soil/track type (Red Soil, Black Soil, etc.)" },
+        "timeOfDay": { "type": "string", "description": "Day, Day/Night, Night" },
+        "pitchCondition": { "type": "string", "description": "Condition report (Batting, Balanced, Pace, Spin)" },
+        "winner": { "type": "string", "description": "Winning team name" },
+        "matchResultMeta": { "type": "string", "description": "Formatted match result line or metadata" },
+        "matchDate": { "type": "string", "description": "Optional YYYY-MM-DD date string" },
+        "season": { "type": "string", "description": "Optional season/year string" },
+        "status": { "type": "string", "description": "Upcoming, Live, Completed, Abandoned" },
+        "inn1": { "type": "object", "description": "1st innings scorecard, phase scores, batters, bowlers, fallOfWickets, partialSessions" },
+        "inn2": { "type": "object", "description": "2nd innings scorecard, phase scores, batters, bowlers, fallOfWickets, partialSessions" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp" }
+      },
+      "required": ["team1", "team2", "venue"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Master Player Database record with permanent numeric playerId.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "integer", "description": "Permanent numeric player identifier" },
+        "name": { "type": "string", "description": "Player full name" },
+        "role": { "type": "string", "description": "Batter, Bowler, All-Rounder, Wicket-Keeper" },
+        "batStyle": { "type": "string", "description": "e.g. Right-Hand Bat" },
+        "batPos": { "type": "string", "description": "Optional batting position" },
+        "bowlType": { "type": "string", "description": "Pace, Spin, None" },
+        "bowlStyle": { "type": "string", "description": "e.g. Right-Arm Fast" },
+        "team": { "type": "string", "description": "Primary franchise/team" },
+        "country": { "type": "string", "description": "Country" },
+        "aliases": { "type": "array", "description": "Alternate spellings/names for matching" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated timestamp" }
+      },
+      "required": ["playerId", "name"]
+    },
+    "PitchReport": {
+      "title": "PitchReport",
+      "description": "Saved pitch intelligence reports linked by venue and pitchNo.",
+      "type": "object",
+      "properties": {
+        "venue": { "type": "string", "description": "Stadium / venue name" },
+        "pitchNo": { "type": "string", "description": "Pitch strip number" },
+        "pitchTrack": { "type": "string", "description": "Soil / track profile" },
+        "pitchCondition": { "type": "string", "description": "Overall behavior summary" },
+        "avgFirstInn": { "type": "number", "description": "Average 1st innings score" },
+        "avgSecondInn": { "type": "number", "description": "Average 2nd innings score" },
+        "paceWktPct": { "type": "number", "description": "Share of wickets taken by pacers" },
+        "spinWktPct": { "type": "number", "description": "Share of wickets taken by spinners" },
+        "tossTrend": { "type": "string", "description": "Bat first vs Chase preference" },
+        "notes": { "type": "string", "description": "Analyst notes and observations" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated timestamp" }
+      },
+      "required": ["venue", "pitchNo"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Full match documents with inn1/inn2 scorecards; public read, admin write."
+    },
+    "/players/{docId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Master Player Database; public read, admin write."
+    },
+    "/pitchReports/{reportId}": {
+      "schema": { "$ref": "#/entities/PitchReport" },
+      "description": "Pitch intelligence reports linked by venue/pitch; public read, admin write."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin registry; restricted access."
+    }
+  }
+}

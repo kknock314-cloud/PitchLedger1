@@ -1,0 +1,74 @@
+<resources>
+    <string name="app_name">PitchLedger</string>
+    <string name="app_tagline">Real-time cricket match analytics &amp; management</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_matches">Matches</string>
+    <string name="nav_admin">Admin</string>
+
+    <!-- Public Home & Match Views -->
+    <string name="hero_title">LIVE CRICKET INTELLIGENCE</string>
+    <string name="hero_subtitle">Real-time fixtures, pitch numbers &amp; verified results</string>
+    <string name="section_live_now">LIVE NOW</string>
+    <string name="section_upcoming">UPCOMING FIXTURES</string>
+    <string name="section_recent_results">RECENT RESULTS</string>
+    <string name="action_view_all">View All</string>
+    <string name="action_filters">Filters</string>
+    <string name="action_apply_filters">Apply Filters</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="action_retry">Retry</string>
+    <string name="search_placeholder">Search teams, leagues, venues…</string>
+    <string name="empty_matches_title">No matches found</string>
+    <string name="empty_matches_subtitle">Try adjusting or clearing your active filters.</string>
+    <string name="pitch_badge_format">Pitch #%1$d</string>
+    <string name="results_count_format">%1$d matches found</string>
+    <string name="match_details_title">Match Dossier</string>
+    <string name="label_toss">Toss</string>
+    <string name="label_result">Result</string>
+    <string name="label_winner">Winner</string>
+    <string name="label_summary">Match Summary</string>
+    <string name="label_venue">Venue</string>
+    <string name="label_pitch">Pitch Number</string>
+    <string name="label_match_id">Match ID</string>
+    <string name="label_season">Season</string>
+    <string name="label_format">Format</string>
+    <string name="label_date">Date &amp; Time</string>
+    <string name="label_read_only">Public Read-Only View</string>
+
+    <!-- Filter Labels -->
+    <string name="filter_sheet_title">Advanced Match Filters</string>
+    <string name="filter_league">League / Tournament</string>
+    <string name="filter_format">Match Format</string>
+    <string name="filter_team">Team (Home or Away)</string>
+    <string name="filter_venue">Venue / Stadium</string>
+    <string name="filter_pitch">Pitch Number</string>
+    <string name="filter_season">Season / Year</string>
+    <string name="filter_status">Match Status</string>
+    <string name="filter_date">Match Date (YYYY-MM-DD)</string>
+    <string name="filter_any">Any</string>
+
+    <!-- Admin Auth & Dashboard -->
+    <string name="admin_sign_in_title">Admin Access</string>
+    <string name="admin_sign_in_subtitle">Authorized administrators sign in with Google to manage live cricket records. Public registration is disabled.</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="admin_restricted_title">Access Restricted</string>
+    <string name="admin_restricted_subtitle">This account is not authorized for write operations. You can continue browsing matches in public read-only mode.</string>
+    <string name="admin_dashboard_title">Admin Control Center</string>
+    <string name="action_add_match">Add Match</string>
+    <string name="action_edit_match">Edit Match</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_seed_data">Load Sample Cricket Dataset</string>
+    <string name="confirm_delete_title">Delete Match?</string>
+    <string name="confirm_delete_body">This permanently removes the match from Firestore for all public viewers.</string>
+    <string name="tab_overview">Overview</string>
+    <string name="tab_manage_matches">Matches</string>
+    <string name="tab_catalogs">Catalogs</string>
+    <string name="label_total_matches">Matches</string>
+    <string name="label_total_leagues">Leagues</string>
+    <string name="label_total_teams">Teams</string>
+    <string name="label_total_venues">Venues</string>
+</resources>
